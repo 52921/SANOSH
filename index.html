@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SARTHAK ENTERPRISES | Branded</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Orbitron:wght@800&family=Rajdhani:wght@600&display=swap');
+
+        :root {
+            --accent: #ff007f;
+            --text-dark: #1e293b;
+            --glass: rgba(255, 255, 255, 0.4);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; transition: all 0.2s ease; }
+
+        body {
+            background: linear-gradient(135deg, #cbd5e1 0%, #64748b 100%);
+            background-attachment: fixed; min-height: 100vh;
+            font-family: 'Inter', sans-serif; color: var(--text-dark);
+        }
+
+        /* HEADER */
+        .header {
+            height: 80px; display: flex; align-items: center; justify-content: space-between;
+            padding: 0 40px; background: var(--glass); backdrop-filter: blur(20px);
+            border-bottom: 3px solid var(--accent); position: sticky; top: 0; z-index: 100;
+        }
+
+        /* BRAND AREA: Upload Button -> Logo -> Text */
+        .brand-box { display: flex; align-items: center; gap: 12px; }
+
+        .btn-upload-logo { 
+            width: 38px; height: 38px; border-radius: 50%; border: 2px dashed var(--accent); 
+            background: rgba(255, 0, 127, 0.1); color: var(--accent); 
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            font-size: 14px;
+        }
+        .btn-upload-logo:hover { background: var(--accent); color: white; border-style: solid; }
+
+        #customLogo { 
+            width: 45px; height: 45px; border-radius: 50%; object-fit: cover; 
+            border: 2px solid white; display: none; box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .logo-text { font-family: 'Orbitron', sans-serif; font-size: 19px; color: var(--accent); letter-spacing: 1px; }
+
+        /* SEARCH & CONTROLS */
+        .main-controls { margin: 40px auto; width: 90%; max-width: 700px; text-align: center; }
+        .search-bar { width: 100%; padding: 18px 25px; border-radius: 15px; border: none; background: rgba(255, 255, 255, 0.7); font-size: 1.1rem; outline: none; font-weight: 600; box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+        .btn-add-service { margin-top: 20px; background: var(--accent); color: white; border: none; padding: 12px 30px; border-radius: 10px; font-weight: bold; cursor: pointer; font-family: 'Rajdhani'; font-size: 18px; box-shadow: 0 5px 15px rgba(255, 0, 127, 0.3); }
+
+        /* GRID */
+        .grid-section { padding: 20px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 20px; max-width: 1200px; margin: auto; }
+        .card { background: rgba(255, 255, 255, 0.75); border-radius: 15px; padding: 25px; text-align: center; position: relative; border: 1px solid rgba(255,255,255,0.3); display: flex; flex-direction: column; align-items: center; text-decoration: none; color: inherit; }
+        .card:hover { transform: translateY(-5px); background: white; border-color: var(--accent); }
+        .card i { font-size: 40px; color: var(--accent); margin-bottom: 12px; }
+        .card span { font-weight: 700; text-transform: uppercase; font-size: 12px; }
+        .del-btn { position: absolute; top: 8px; right: 8px; background: #ef4444; color: white; border: none; width: 22px; height: 22px; border-radius: 5px; cursor: pointer; display: none; }
+        .card:hover .del-btn { display: flex; align-items: center; justify-content: center; }
+
+        /* MODAL */
+        #modal { display: none; position: fixed; z-index: 1000; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(5px); }
+        .modal-box { background: white; padding: 25px; border-radius: 20px; width: 550px; margin: 30px auto; max-height: 90vh; display: flex; flex-direction: column; }
+        .modal-box input { width: 100%; padding: 12px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #ddd; }
+        .icon-selector-wrapper { flex: 1; overflow-y: auto; background: #f8fafc; padding: 15px; border-radius: 12px; border: 1px solid #eee; margin-bottom: 15px; }
+        .icon-selector { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; }
+        .icon-option { padding: 10px; font-size: 22px; cursor: pointer; text-align: center; border-radius: 8px; background: white; border: 1px solid #eee; }
+        .icon-option.selected { background: var(--accent); color: white; }
+
+        .hidden { display: none; }
+        footer { text-align: center; padding: 20px; font-weight: bold; color: #fff; opacity: 0.6; }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div class="brand-box">
+            <label class="btn-upload-logo" title="Logo Upload Karein">
+                <i class="fas fa-camera"></i>
+                <input type="file" id="logoInput" accept="image/*" style="display:none;" onchange="uploadLogo(event)">
+            </label>
+            <img id="customLogo" src="" alt="Brand Logo">
+            <div class="logo-text">SARTHAK ENTERPRISES</div>
+        </div>
+        <div id="clock" style="font-weight: 700;"></div>
+    </header>
+
+    <div class="main-controls">
+        <input type="text" id="searchInput" class="search-bar" placeholder="Search service ya Google search..." onkeyup="smartAction(event)">
+        <button class="btn-add-service" onclick="openModal()"><i class="fas fa-plus-circle"></i> ADD NEW SERVICE</button>
+    </div>
+
+    <div class="grid-section">
+        <div class="grid" id="mainGrid"></div>
+    </div>
+
+    <div id="modal">
+        <div class="modal-box">
+            <h3 style="color:var(--accent); margin-bottom: 10px; font-family: 'Orbitron';">ADD SERVICE</h3>
+            <input type="text" id="newName" placeholder="Service Name">
+            <input type="text" id="newUrl" placeholder="Link (google.com)">
+            <p style="font-size: 11px; font-weight: bold; margin-bottom: 8px;">CHOOSE ICON (150+):</p>
+            <div class="icon-selector-wrapper">
+                <div class="icon-selector" id="iconPicker"></div>
+            </div>
+            <button class="btn-add-service" style="width: 100%; margin:0;" onclick="saveNewSite()">SAVE SERVICE</button>
+            <button onclick="closeModal()" style="margin-top:10px; border:none; background:none; color:gray; cursor:pointer;">Cancel</button>
+        </div>
+    </div>
+
+    <footer>SARTHAK ENTERPRISES PATNA</footer>
+
+    <script>
+        // Large list of Icons
+        const iconList = ['fas fa-fingerprint', 'fas fa-train', 'fas fa-bolt', 'fas fa-university', 'fas fa-id-card', 'fas fa-mobile-alt', 'fas fa-laptop-code', 'fas fa-shopping-cart', 'fas fa-print', 'fas fa-globe', 'fas fa-file-invoice', 'fas fa-shield-alt', 'fas fa-briefcase', 'fas fa-wallet', 'fas fa-graduation-cap', 'fas fa-landmark', 'fas fa-users', 'fas fa-passport', 'fas fa-book', 'fas fa-money-bill-wave', 'fas fa-ambulance', 'fas fa-bus', 'fas fa-car', 'fas fa-truck', 'fas fa-motorcycle', 'fas fa-gas-pump', 'fas fa-store', 'fas fa-utensils', 'fas fa-hotel', 'fas fa-pills', 'fas fa-heartbeat', 'fas fa-tv', 'fas fa-headset', 'fas fa-mouse', 'fas fa-keyboard', 'fas fa-sim-card', 'fas fa-broadcast-tower', 'fas fa-chart-line', 'fas fa-piggy-bank', 'fas fa-qrcode', 'fas fa-barcode', 'fas fa-camera', 'fas fa-wifi', 'fas fa-envelope', 'fas fa-lock', 'fas fa-key', 'fas fa-tools', 'fas fa-map-marked-alt', 'fas fa-cloud-download-alt', 'fas fa-database', 'fas fa-calculator', 'fas fa-calendar-alt', 'fas fa-clock', 'fas fa-balance-scale', 'fas fa-first-aid', 'fas fa-syringe', 'fas fa-plane-departure', 'fas fa-ship', 'fas fa-home', 'fas fa-city', 'fas fa-hospital', 'fas fa-school', 'fas fa-file-pdf', 'fas fa-file-excel', 'fas fa-file-word', 'fas fa-folder-open', 'fas fa-search', 'fas fa-bell', 'fas fa-cog', 'fas fa-share-alt', 'fas fa-trash-alt', 'fas fa-save', 'fas fa-volume-up', 'fas fa-microphone', 'fas fa-video', 'fas fa-music', 'fas fa-image', 'fas fa-map', 'fas fa-flag', 'fas fa-trophy', 'fas fa-star', 'fas fa-gift', 'fas fa-rocket', 'fas fa-lightbulb', 'fas fa-sun', 'fas fa-cloud', 'fas fa-coffee', 'fas fa-gamepad'];
+        
+        let selectedIcon = 'fas fa-globe';
+
+        function uploadLogo(event) {
+            const reader = new FileReader();
+            reader.onload = () => { localStorage.setItem('s_logo', reader.result); displayLogo(reader.result); };
+            reader.readAsDataURL(event.target.files[0]);
+        }
+        function displayLogo(url) { 
+            const img = document.getElementById('customLogo'); 
+            if(url) { img.src = url; img.style.display = 'block'; } 
+        }
+
+        const picker = document.getElementById('iconPicker');
+        iconList.forEach((icon, idx) => {
+            const div = document.createElement('div');
+            div.className = 'icon-option' + (idx === 0 ? ' selected' : '');
+            div.innerHTML = `<i class="${icon}"></i>`;
+            div.onclick = () => {
+                document.querySelectorAll('.icon-option').forEach(el => el.classList.remove('selected'));
+                div.classList.add('selected');
+                selectedIcon = icon;
+            };
+            picker.appendChild(div);
+        });
+
+        window.onload = () => {
+            displayLogo(localStorage.getItem('s_logo'));
+            if (!localStorage.getItem('myStoreSites')) {
+                localStorage.setItem('myStoreSites', JSON.stringify([
+                    { name: "Aadhaar", url: "https://uidai.gov.in/", icon: "fas fa-fingerprint" },
+                    { name: "IRCTC", url: "https://erail.in/", icon: "fas fa-train" }
+                ]));
+            }
+            renderSites();
+        };
+
+        function saveNewSite() {
+            const name = document.getElementById('newName').value;
+            let url = document.getElementById('newUrl').value;
+            if(!name || !url) return alert("Pehle details bharo!");
+            if(!url.startsWith('http')) url = 'https://' + url;
+            const saved = JSON.parse(localStorage.getItem('myStoreSites'));
+            saved.push({ name, url, icon: selectedIcon });
+            localStorage.setItem('myStoreSites', JSON.stringify(saved));
+            renderSites(); closeModal();
+        }
+
+        function renderSites() {
+            const grid = document.getElementById('mainGrid'); grid.innerHTML = "";
+            const saved = JSON.parse(localStorage.getItem('myStoreSites'));
+            saved.forEach((site, index) => {
+                const card = document.createElement('div');
+                card.className = "card";
+                card.innerHTML = `
+                    <a href="${site.url}" target="_blank" style="text-decoration:none; color:inherit; display:flex; flex-direction:column; align-items:center;">
+                        <i class="${site.icon}"></i><span>${site.name}</span>
+                    </a>
+                    <button class="del-btn" onclick="deleteSite(${index})"><i class="fas fa-times"></i></button>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function deleteSite(index) {
+            let saved = JSON.parse(localStorage.getItem('myStoreSites'));
+            saved.splice(index, 1);
+            localStorage.setItem('myStoreSites', JSON.stringify(saved));
+            renderSites();
+        }
+
+        function smartAction(e) {
+            let q = document.getElementById('searchInput').value.toLowerCase();
+            document.querySelectorAll('.card').forEach(card => card.classList.toggle('hidden', !card.innerText.toLowerCase().includes(q)));
+            if (e.key === 'Enter' && q !== "") window.open(`https://www.google.com/search?q=${q}`, '_blank');
+        }
+
+        function openModal() { document.getElementById('modal').style.display = 'block'; }
+        function closeModal() { document.getElementById('modal').style.display = 'none'; }
+        setInterval(() => { document.getElementById('clock').innerHTML = new Date().toLocaleTimeString(); }, 1000);
+    </script>
+</body>
+</html>
